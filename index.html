@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>พอดีโฟโต้ (PorDee Foto) — ห้องภาพรูปติดบัตรและจัดหน้าพิมพ์สเกลเป๊ะ</title>
+    <meta name="description" content="สร้างรูปติดบัตร ปรับแสงผิว เปลี่ยนสีฉากหลัง และจัดวางแผ่นพิมพ์สเกล 1:1 พร้อมตัด">
+
+    <!-- PWA & Mobile Meta -->
+    <meta name="theme-color" content="#fdfaf7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="พอดีโฟโต้">
+
+    <!-- App Icons -->
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
+
+    <!-- PWA Manifest (ใช้ Relative Path สำหรับ kritsada-thp.github.io/phordeephoto/) -->
+    <link rel="manifest" href="./manifest.json">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #fdfaf7;
+            font-family: -apple-system, BlinkMacSystemFont, "Kanit", sans-serif;
+        }
+
+        /* หน้าจอ Loading ละมุนๆ ระหว่างรอ Google Apps Script โหลด */
+        #loader {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 20% 20%, #fff0f4 0%, #fdfaf7 60%);
+            color: #5c5260;
+            z-index: 10;
+            transition: opacity 0.35s ease;
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 3.5px solid rgba(224, 109, 133, 0.2);
+            border-top-color: #e06d85;
+            animation: spin 0.85s linear infinite;
+            margin-bottom: 14px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div style="font-weight: 600; color: #2d2630;">พอดีโฟโต้ (PorDee Foto)</div>
+        <div style="font-size: 0.85rem; color: #8e8294; margin-top: 4px;">กำลังเปิดห้องภาพสตูดิโอ...</div>
+    </div>
+
+    <!-- ⚠️ อย่าลืมนำ URL Web App (/exec) ของโปรเจกต์ "พอดีโฟโต้" มาวางแทนที่ใน src ด้านล่างนะครับ -->
+    <iframe
+        id="mainApp"
+        src="https://script.google.com/macros/s/ใส่_DEPLOYMENT_ID_ของพอดีโฟโต้ตรงนี้/exec"
+        allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"
+    ></iframe>
+
+    <script>
+        const iframe = document.getElementById('mainApp');
+        const loader = document.getElementById('loader');
+
+        function hideLoader() {
+            if (!loader) return;
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.display = 'none'; }, 350);
+        }
+
+        iframe.onload = function() {
+            hideLoader();
+            try {
+                iframe.focus();
+            } catch (e) {}
+        };
+
+        // Fallback ซ่อนหน้าโหลดหากเกิน 4 วินาที
+        setTimeout(hideLoader, 4000);
+
+        // ลงทะเบียน PWA Service Worker ตาม Scope ของ GitHub Pages (/phordeephoto/)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .catch(err => console.warn('SW registration skipped:', err));
+            });
+        }
+    </script>
+
+</body>
+</html>
