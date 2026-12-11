@@ -1,0 +1,19 @@
+{
+  "name": "พอดีโฟโต้ (PorDee Foto) — ห้องภาพรูปติดบัตร",
+  "short_name": "พอดีโฟโต้",
+  "description": "สร้างรูปติดบัตร ปรับแสงผิว เปลี่ยนสีฉากหลัง และจัดวางแผ่นพิมพ์สเกล 1:1",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fdfaf7",
+  "theme_color": "#e06d85",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
